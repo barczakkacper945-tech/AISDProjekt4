@@ -40,3 +40,63 @@ def generate_non_hamiltonian(n, saturation_percent):
             adj_matrix[u][v] = adj_matrix[v][u] = 1
             current_edges += 1
     return adj_matrix
+
+def find_euler_cycle(adj_matrix):
+    n = len(adj_matrix)
+    adj = [row[:] for row in adj_matrix]
+    for row in adj:
+        if sum(row) % 2 != 0:
+            return None
+    start_node = 0
+    for i in range(n):
+        if sum(adj[i]) > 0:
+            start_node = i
+            break
+    stack = [start_node]
+    path = []
+    while stack:
+        v = stack[-1]
+        has_neighbor = False
+        for u in range(n):
+            if adj[v][u] == 1:
+                adj[v][u] = 0
+                adj[u][v] = 0
+                stack.append(u)
+                has_neighbor = True
+                break
+        if not has_neighbor:
+            path.append(stack.pop())
+    for row in adj:
+        if sum(row) > 0:
+            return None
+    return path[::-1]
+
+def find_hamilton_cycle(adj_matrix):
+    n = len(adj_matrix)
+    path = [-1] * n
+    path[0] = 0
+    def is_valid(v, pos):
+        if adj_matrix[path[pos - 1]][v] == 0:
+            return False
+        if v in path:
+            return False
+        return True
+    def backtrack(pos):
+        if pos == n:
+            if adj_matrix[path[pos - 1]][path[0]] == 1:
+                return True
+            return False 
+        for v in range(1, n):
+            if is_valid(v, pos):
+                path[pos] = v
+                if backtrack(pos + 1):
+                    return True
+                path[pos] = -1
+        return False
+    if backtrack(1):
+        return path + [path[0]]
+    return None
+
+def print_graph(adj_matrix):
+    for row in adj_matrix:
+        print(" ".join(map(str, row)))
